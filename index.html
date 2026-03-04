@@ -1,155 +1,316 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Work Dashboard</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
-<style>
-body { font-family: 'Kanit', sans-serif; background:#0f172a; color:#f1f5f9; }
-.card { background:#1e293b; border:1px solid #334155; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Piano Chord Pro | By Tarutserway</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --primary-neon: #8b5cf6; /* Purple */
+            --accent-neon: #f43f5e;  /* Pink/Red */
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --piano-base: #020617;
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: var(--bg-dark);
+            background-image: radial-gradient(circle at top right, #1e1b4b, var(--bg-dark));
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .container {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            padding: 40px;
+            border-radius: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            width: 90%;
+            max-width: 900px;
+            text-align: center;
+        }
+
+        h1 {
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 30px;
+            background: linear-gradient(to right, #a78bfa, #f43f5e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .search-area {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 35px;
+        }
+
+        input {
+            padding: 14px 22px;
+            font-size: 1.1rem;
+            background: rgba(15, 23, 42, 0.6);
+            border: 2px solid #334155;
+            border-radius: 14px;
+            color: white;
+            width: 220px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            border-color: var(--primary-neon);
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.3);
+        }
+
+        button {
+            padding: 14px 28px;
+            background: var(--primary-neon);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 14px rgba(139, 92, 246, 0.4);
+        }
+
+        button:hover {
+            background: #7c3aed;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6);
+        }
+
+        /* Result Display Bar */
+        .status-bar {
+            background: var(--piano-base);
+            padding: 20px;
+            border-radius: 18px;
+            margin-bottom: 35px;
+            border-left: 4px solid var(--accent-neon);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.4rem;
+            min-height: 40px;
+        }
+
+        .chord-label { font-weight: 600; color: var(--text-main); }
+        .note-label { color: var(--text-dim); font-weight: 300; margin-left: 10px; }
+        .note-values { 
+            color: var(--accent-neon); 
+            font-weight: 600; 
+            letter-spacing: 2px; 
+            text-shadow: 0 0 10px rgba(244, 63, 94, 0.5); 
+        }
+
+        /* Piano UI */
+        .piano-frame {
+            background: var(--piano-base);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: inset 0 2px 20px rgba(0,0,0,0.8);
+            overflow-x: auto;
+        }
+
+        .piano {
+            display: flex;
+            position: relative;
+            justify-content: center;
+            min-width: 750px;
+        }
+
+        .key {
+            position: relative;
+            cursor: pointer;
+            transition: 0.15s ease;
+        }
+
+        .white {
+            width: 54px;
+            height: 220px;
+            background: #e2e8f0;
+            border: 1px solid #94a3b8;
+            border-radius: 0 0 8px 8px;
+            z-index: 1;
+        }
+
+        .black {
+            width: 36px;
+            height: 130px;
+            background: #000;
+            margin-left: -18px;
+            margin-right: -18px;
+            z-index: 2;
+            border-radius: 0 0 6px 6px;
+            border: 1px solid #334155;
+        }
+
+        .key.active {
+            background: var(--accent-neon) !important;
+            border-color: var(--accent-neon);
+            box-shadow: 0 0 25px var(--accent-neon);
+            z-index: 3;
+        }
+
+        .key::after {
+            content: attr(data-note);
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 11px;
+            color: #64748b;
+            font-weight: bold;
+        }
+
+        .black::after { color: #475569; bottom: 10px; }
+
+        /* Footer Section */
+        .footer {
+            margin-top: 35px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .dev-name {
+            color: var(--primary-neon);
+            font-weight: 500;
+            text-shadow: 0 0 8px rgba(139, 92, 246, 0.3);
+            margin-left: 5px;
+            transition: 0.3s;
+        }
+
+        .dev-name:hover {
+            color: var(--accent-neon);
+            text-shadow: 0 0 12px rgba(244, 63, 94, 0.5);
+        }
+    </style>
 </head>
+<body>
 
-<body class="p-6">
-<div class="max-w-7xl mx-auto space-y-8">
+<div class="container">
+    <h1>โปรแกรมช่วยในการสร้างคีย์</h1>
+    
+    <div class="search-area">
+        <input type="text" id="chordInput" placeholder="ตัวอย่าง: Am, C#m7, Bb" onkeypress="if(event.key==='Enter') searchChord()">
+        <button onclick="searchChord()">ค้นหาคอร์ด</button>
+    </div>
 
-<div class="flex justify-between items-center">
-  <div>
-    <h1 class="text-3xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">Work Dashboard</h1>
-    <p id="userDisplay" class="text-xs text-slate-400"></p>
-  </div>
-  <div class="flex gap-3">
-    <a href="analytics.html" class="bg-purple-500/10 text-purple-400 px-4 py-2 rounded-xl border border-purple-500/30">📈 กราฟสถิติ</a>
-    <a href="repairs.html" class="bg-emerald-500/10 text-emerald-400 px-4 py-2 rounded-xl border border-emerald-500/30">📊 สรุปรอบซ่อม</a>
-    <button onclick="logout()" class="bg-red-500/10 text-red-400 px-4 py-2 rounded-xl border border-red-500/30">Logout</button>
-  </div>
+    <div class="status-bar" id="resultBar">
+        <span class="note-label">พร้อมสำหรับการค้นหา...</span>
+    </div>
+
+    <div class="piano-frame">
+        <div class="piano" id="pianoWrapper"></div>
+    </div>
+
+    <div class="footer">
+        Developed by <span class="dev-name">Tarutserway</span>
+    </div>
 </div>
 
-<div class="card rounded-2xl p-6 shadow-xl">
-<h2 class="text-lg font-bold text-cyan-400 mb-4">เพิ่มข้อมูลการทำงาน</h2>
-<div class="grid md:grid-cols-5 gap-4">
-<input type="date" id="work_date" class="p-3 rounded bg-slate-900 border border-slate-700">
-<select id="work_status" class="p-3 rounded bg-slate-900 border border-slate-700">
-  <option value="เต็มวัน">เต็มวัน</option>
-  <option value="ครึ่งวัน">ครึ่งวัน</option>
-  <option value="หยุด">หยุด</option>
-</select>
-<input type="number" id="repair_count" placeholder="รอบซ่อม" class="p-3 rounded bg-slate-900 border border-slate-700">
-<input type="number" step="0.5" id="ot_hours" placeholder="โอที (ชม.)" class="p-3 rounded bg-slate-900 border border-slate-700">
-<button onclick="addData()" class="bg-cyan-500 hover:bg-cyan-400 text-black font-bold rounded-xl">บันทึก</button>
-</div>
-</div>
+<script>
+    const notes = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+    
+    // สูตรโครงสร้างคอร์ดพื้นฐาน
+    const formulas = {
+        "": [0, 4, 7],         // Major
+        "m": [0, 3, 7],        // Minor
+        "7": [0, 4, 7, 10],    // Dominant 7
+        "maj7": [0, 4, 7, 11], // Major 7
+        "m7": [0, 3, 7, 10],   // Minor 7
+        "dim": [0, 3, 6],      // Diminished
+        "aug": [0, 4, 8],      // Augmented
+        "sus4": [0, 5, 7],     // Suspended 4
+        "sus2": [0, 2, 7]      // Suspended 2
+    };
 
-<div class="grid lg:grid-cols-3 gap-8">
+    function initPiano() {
+        const piano = document.getElementById("pianoWrapper");
+        // สร้าง 2 Octaves เพื่อให้ครอบคลุมการกดคอร์ด
+        for (let oct = 0; oct < 2; oct++) {
+            notes.forEach(n => {
+                const k = document.createElement("div");
+                k.className = `key ${n.includes("#") ? 'black' : 'white'}`;
+                k.dataset.note = n;
+                k.dataset.octave = oct;
+                piano.appendChild(k);
+            });
+        }
+    }
 
-<div class="lg:col-span-2 card rounded-2xl shadow-xl overflow-hidden">
-<table class="w-full text-left">
-<thead class="bg-slate-900 text-slate-400 text-xs uppercase">
-<tr>
-<th class="p-4">วันที่</th>
-<th class="p-4 text-center">สถานะ</th>
-<th class="p-4 text-center">ซ่อม</th>
-<th class="p-4 text-center">OT</th>
-<th class="p-4 text-center">ลบ</th>
-</tr>
-</thead>
-<tbody id="tableBody" class="divide-y divide-slate-700"></tbody>
-</table>
-</div>
+    function searchChord() {
+        const val = document.getElementById("chordInput").value.trim();
+        if(!val) return;
 
-<div class="card rounded-2xl p-6 shadow-xl">
-<h2 class="text-xl font-bold text-cyan-400 mb-6">สรุปรายได้</h2>
-<div class="space-y-2 text-sm">
-<div class="flex justify-between"><span>เต็มวัน</span><span id="fullDays">0</span></div>
-<div class="flex justify-between"><span>ครึ่งวัน</span><span id="halfDays">0</span></div>
-<div class="flex justify-between text-cyan-400 font-bold"><span>รวมซ่อม</span><span id="repairs">0</span></div>
-<div class="flex justify-between"><span>OT รวม</span><span id="otHours">0</span></div>
-<hr class="border-slate-700 my-4">
-<div class="flex justify-between"><span>เงินวันเต็ม</span><span id="cashFull">0</span></div>
-<div class="flex justify-between"><span>เงินครึ่งวัน</span><span id="cashHalf">0</span></div>
-<div class="flex justify-between"><span>เงินซ่อม</span><span id="cashRepair">0</span></div>
-<div class="flex justify-between"><span>เงิน OT</span><span id="cashOT">0</span></div>
-<div class="flex justify-between text-orange-400 font-bold"><span>เบี้ยขยัน</span><span>900</span></div>
-<hr class="border-slate-700 my-4">
-<div class="text-center">
-<p class="text-xs text-slate-400">ยอดรวมสุทธิ</p>
-<div class="text-3xl font-black text-emerald-400">฿<span id="totalCash">0</span></div>
-</div>
-</div>
-</div>
+        // ล้างคีย์ที่เคยกดไว้
+        document.querySelectorAll(".key").forEach(k => k.classList.remove("active"));
 
-</div>
+        let root = "";
+        let type = "";
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        // ตรวจสอบ Root Note และเครื่องหมาย # / b
+        if (val.length > 1 && (val[1] === '#' || val[1] === 'b')) {
+            root = val.substring(0, 2);
+            type = val.slice(2);
+        } else {
+            root = val.charAt(0).toUpperCase();
+            type = val.slice(1);
+        }
 
-const firebaseConfig = { apiKey:"AIzaSyARVRI8rgPGRoZis4j8jIbYbe3AOYEq2ck", authDomain:"database55.firebaseapp.com", projectId:"database55" };
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+        // แปลงโน้ต Flat เป็น Sharp เพื่อให้ตรงกับ Array
+        const flats = {"Db":"C#", "Eb":"D#", "Gb":"F#", "Ab":"G#", "Bb":"A#", "Cb":"B", "Fb":"E"};
+        let rootUpper = root.charAt(0).toUpperCase() + root.slice(1).toLowerCase();
+        const rootCalc = flats[rootUpper] || rootUpper.toUpperCase();
+        
+        const rootIdx = notes.indexOf(rootCalc);
 
-const colRef = collection(db,"employees","emp_001","work_logs");
-const empRef = doc(db,"employees","emp_001");
+        if (rootIdx === -1) {
+            document.getElementById("resultBar").innerHTML = `<span class="note-values">ไม่พบคอร์ดที่ระบุ</span>`;
+            return;
+        }
 
-function getStatusBadge(status){
-  if(status==='เต็มวัน') return '<span class="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">เต็มวัน</span>';
-  if(status==='ครึ่งวัน') return '<span class="px-3 py-1 rounded-lg text-xs font-bold bg-yellow-500/20 text-yellow-400 border border-yellow-500/30">ครึ่งวัน</span>';
-  return '<span class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-600/30 text-slate-300 border border-slate-500/30">หยุด</span>';
-}
+        const formula = formulas[type.toLowerCase()] || formulas[""];
+        let chordNotes = [];
 
-onAuthStateChanged(auth, async u=>{
-if(!u) window.location.replace("login.html");
-else {
-const emp = await getDoc(empRef);
-userDisplay.textContent = "พนักงาน: "+emp.data().name+" ("+emp.data().position+")";
-loadData();
-}
-});
-window.logout=()=>signOut(auth);
+        formula.forEach(step => {
+            const idx = (rootIdx + step) % 12;
+            const oct = Math.floor((rootIdx + step) / 12);
+            const nName = notes[idx];
+            chordNotes.push(nName);
 
-window.addData=async()=>{
-await addDoc(colRef,{
-work_date:work_date.value,
-work_status:work_status.value,
-repair_count:Number(repair_count.value||0),
-ot_hours:Number(ot_hours.value||0)
-});
-loadData();
-};
+            const key = document.querySelector(`.key[data-note="${nName}"][data-octave="${oct}"]`);
+            if (key) key.classList.add("active");
+        });
 
-async function loadData(){
-const snap=await getDocs(colRef);
-const data=[];
-snap.forEach(d=>data.push({id:d.id,...d.data()}));
-data.sort((a,b)=>new Date(a.work_date)-new Date(b.work_date));
+        // แสดงผลลัพธ์บรรทัดเดียว: Chord: ... Note: ...
+        document.getElementById("resultBar").innerHTML = `
+            <span class="chord-label">Chord: ${val.toUpperCase()}</span>
+            <span class="note-label">Note :</span>
+            <span class="note-values">${chordNotes.join('-')}</span>
+        `;
+    }
 
-tableBody.innerHTML="";
-let s={f:0,h:0,r:0,o:0};
-
-data.forEach(row=>{
-tableBody.innerHTML+=`<tr>
-<td class="p-4">${row.work_date}</td>
-<td class="p-4 text-center">${getStatusBadge(row.work_status)}</td>
-<td class="p-4 text-center">${row.repair_count}</td>
-<td class="p-4 text-center">${row.ot_hours}</td>
-<td class="p-4 text-center"><button onclick="deleteRow('${row.id}')" class="text-red-400">ลบ</button></td>
-</tr>`;
-if(row.work_status==='เต็มวัน') s.f++;
-if(row.work_status==='ครึ่งวัน') s.h++;
-s.r+=Number(row.repair_count||0);
-s.o+=Number(row.ot_hours||0);
-});
-
-const cf=s.f*471,ch=s.h*235.5,cr=s.r*50,co=s.o*60;
-fullDays.textContent=s.f;halfDays.textContent=s.h;repairs.textContent=s.r;otHours.textContent=s.o;
-cashFull.textContent=cf;cashHalf.textContent=ch;cashRepair.textContent=cr;cashOT.textContent=co;
-totalCash.textContent=(cf+ch+cr+co+900).toLocaleString();
-}
-window.deleteRow=async id=>{await deleteDoc(doc(db,"employees","emp_001","work_logs",id));loadData();}
+    initPiano();
 </script>
+
 </body>
 </html>
